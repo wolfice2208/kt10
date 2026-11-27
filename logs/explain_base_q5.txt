@@ -1,0 +1,32 @@
+Sort  (cost=1493.19..1493.20 rows=4 width=80) (actual time=5.135..5.136 rows=4 loops=1)
+  Output: p.product_id, p.name, p.price, c.name, p.is_active, ((p.name)::text)
+  Sort Key: p.name COLLATE "ru-RU-x-icu"
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=3578
+  ->  Nested Loop Left Join  (cost=0.42..1493.15 rows=4 width=80) (actual time=1.126..5.115 rows=4 loops=1)
+        Output: p.product_id, p.name, p.price, c.name, p.is_active, p.name
+        Inner Unique: true
+        Join Filter: (c.category_id = p.category_id)
+        Rows Removed by Join Filter: 18
+        Buffers: shared hit=3578
+        ->  Nested Loop Anti Join  (cost=0.42..1491.35 rows=4 width=34) (actual time=1.108..5.092 rows=4 loops=1)
+              Output: p.product_id, p.name, p.price, p.is_active, p.category_id
+              Buffers: shared hit=3577
+              ->  Seq Scan on public.products p  (cost=0.00..6.00 rows=300 width=34) (actual time=0.007..0.020 rows=300 loops=1)
+                    Output: p.product_id, p.category_id, p.name, p.price, p.sku, p.is_active
+                    Buffers: shared hit=3
+              ->  Index Only Scan using order_items_pkey on public.order_items oi  (cost=0.42..952.56 rows=418 width=8) (actual time=0.017..0.017 rows=1 loops=300)
+                    Output: oi.order_id, oi.product_id
+                    Index Cond: (oi.product_id = p.product_id)
+                    Heap Fetches: 296
+                    Buffers: shared hit=3574
+        ->  Materialize  (cost=0.00..1.17 rows=11 width=22) (actual time=0.004..0.004 rows=6 loops=4)
+              Output: c.name, c.category_id
+              Buffers: shared hit=1
+              ->  Seq Scan on public.categories c  (cost=0.00..1.11 rows=11 width=22) (actual time=0.009..0.010 rows=9 loops=1)
+                    Output: c.name, c.category_id
+                    Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.181 ms
+Execution Time: 5.155 ms

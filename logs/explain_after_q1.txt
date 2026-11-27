@@ -1,0 +1,50 @@
+Sort  (cost=5409.45..5421.95 rows=5000 width=73) (actual time=27.399..27.509 rows=3366 loops=1)
+  Output: c.customer_id, c.full_name, (count(DISTINCT o.order_id)), (sum(((oi.quantity)::numeric * oi.unit_price)))
+  Sort Key: (sum(((oi.quantity)::numeric * oi.unit_price))) DESC, c.full_name
+  Sort Method: quicksort  Memory: 348kB
+  Buffers: shared hit=1448
+  ->  GroupAggregate  (cost=4831.01..5102.25 rows=5000 width=73) (actual time=22.518..26.138 rows=3366 loops=1)
+        Output: c.customer_id, c.full_name, count(DISTINCT o.order_id), sum(((oi.quantity)::numeric * oi.unit_price))
+        Group Key: c.customer_id
+        Buffers: shared hit=1448
+        ->  Sort  (cost=4831.01..4865.80 rows=13916 width=51) (actual time=22.506..22.982 rows=5597 loops=1)
+              Output: c.customer_id, c.full_name, o.order_id, oi.quantity, oi.unit_price
+              Sort Key: c.customer_id, o.order_id
+              Sort Method: quicksort  Memory: 654kB
+              Buffers: shared hit=1448
+              ->  Hash Join  (cost=1354.42..3873.28 rows=13916 width=51) (actual time=3.320..21.176 rows=5597 loops=1)
+                    Output: c.customer_id, c.full_name, o.order_id, oi.quantity, oi.unit_price
+                    Inner Unique: true
+                    Hash Cond: (o.customer_id = c.customer_id)
+                    Buffers: shared hit=1448
+                    ->  Hash Join  (cost=1162.92..3645.22 rows=13916 width=26) (actual time=2.028..18.881 rows=5597 loops=1)
+                          Output: o.order_id, o.customer_id, oi.quantity, oi.unit_price
+                          Inner Unique: true
+                          Hash Cond: (oi.order_id = o.order_id)
+                          Buffers: shared hit=1369
+                          ->  Seq Scan on public.order_items oi  (cost=0.00..2157.45 rows=123745 width=18) (actual time=0.034..6.582 rows=123745 loops=1)
+                                Output: oi.order_id, oi.product_id, oi.quantity, oi.unit_price
+                                Buffers: shared hit=920
+                          ->  Hash  (cost=1092.63..1092.63 rows=5623 width=16) (actual time=1.957..1.958 rows=5637 loops=1)
+                                Output: o.order_id, o.customer_id
+                                Buckets: 8192  Batches: 1  Memory Usage: 329kB
+                                Buffers: shared hit=449
+                                ->  Bitmap Heap Scan on public.orders o  (cost=85.94..1092.63 rows=5623 width=16) (actual time=0.250..1.278 rows=5637 loops=1)
+                                      Output: o.order_id, o.customer_id
+                                      Recheck Cond: ((o.order_date >= date_trunc('month'::text, now())) AND (o.order_date < (date_trunc('month'::text, now()) + '1 mon'::interval)) AND (o.status <> ALL ('{cancelled,canceled}'::text[])))
+                                      Heap Blocks: exact=443
+                                      Buffers: shared hit=449
+                                      ->  Bitmap Index Scan on orders_active_date_idx  (cost=0.00..84.53 rows=5623 width=0) (actual time=0.212..0.212 rows=5637 loops=1)
+                                            Index Cond: ((o.order_date >= date_trunc('month'::text, now())) AND (o.order_date < (date_trunc('month'::text, now()) + '1 mon'::interval)))
+                                            Buffers: shared hit=6
+                    ->  Hash  (cost=129.00..129.00 rows=5000 width=33) (actual time=1.265..1.265 rows=5000 loops=1)
+                          Output: c.customer_id, c.full_name
+                          Buckets: 8192  Batches: 1  Memory Usage: 383kB
+                          Buffers: shared hit=79
+                          ->  Seq Scan on public.customers c  (cost=0.00..129.00 rows=5000 width=33) (actual time=0.009..0.544 rows=5000 loops=1)
+                                Output: c.customer_id, c.full_name
+                                Buffers: shared hit=79
+Planning:
+  Buffers: shared hit=32
+Planning Time: 0.553 ms
+Execution Time: 28.070 ms

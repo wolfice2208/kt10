@@ -1,0 +1,155 @@
+
+===== === 0. Версия и настройки === =====
+------------------------------------------------------------+---------------+-----------
+| version                                                    | tz            | datestyle |
+------------------------------------------------------------+---------------+-----------
+| PostgreSQL 16.4, compiled by Visual C++ build 1940, 64-bit | Europe/Moscow | ISO, MDY  |
+------------------------------------------------------------+---------------+-----------
+(1 строк)
+
+===== === 1a. Типовая ошибка: неоднозначное имя столбца === =====
+ОШИБКА [42702]: column reference "name" is ambiguous
+LINE 1: SELECT name
+               ^
+
+===== === 1b. Типовая ошибка: столбца нет в соединённых таблицах === =====
+ОШИБКА [42703]: column "name" does not exist
+LINE 1: SELECT name
+               ^
+
+===== === 2. Справочник статусов заказов (фактические значения) === =====
+-----------+-------
+| status    | cnt   |
+-----------+-------
+| paid      | 13324 |
+| delivered | 13323 |
+| shipped   | 13322 |
+| new       | 6250  |
+| cancelled | 3365  |
+| canceled  | 416   |
+-----------+-------
+(6 строк)
+
+===== === 3. Расхождение orders.total_amount с суммой позиций === =====
+------------------+--------------+--------------+--------------
+| orders_with_diff | orders_total | max_abs_diff | sum_abs_diff |
+------------------+--------------+--------------+--------------
+| 516              | 50000        | 2837.93      | 205091.10    |
+------------------+--------------+--------------+--------------
+(1 строк)
+
+===== === 4. E-mail, различающиеся только регистром === =====
+---------------------+-----+------------------------------------------------
+| email_lower         | cnt | variants                                       |
+---------------------+-----+------------------------------------------------
+| client1@example.com | 2   | ['client1@example.com', 'CLIENT1@example.com'] |
+---------------------+-----+------------------------------------------------
+(1 строк)
+
+===== === 5. Товары без категории и неактивные товары === =====
+-------------+----------+-------
+| no_category | inactive | total |
+-------------+----------+-------
+| 7           | 13       | 300   |
+-------------+----------+-------
+(1 строк)
+
+===== === 6. Ловушка NOT IN при NULL в подзапросе === =====
+---------------
+| not_in_result |
+---------------
+| 0             |
+---------------
+(1 строк)
+
+===== === 6b. Корректный вариант NOT EXISTS === =====
+-------------------
+| not_exists_result |
+-------------------
+| 267               |
+-------------------
+(1 строк)
+
+===== === 7. Заказы без позиций === =====
+--------------
+| empty_orders |
+--------------
+| 126          |
+--------------
+(1 строк)
+
+===== === 8. Целочисленное деление (пример ошибки в расчётах) === =====
+--------------+------------------
+| int_division | numeric_division |
+--------------+------------------
+| 3            | 3.50             |
+--------------+------------------
+(1 строк)
+
+===== === 9. Зависимость «текущего месяца» от таймзоны сессии === =====
+SET
+SET TIME ZONE 'Europe/Moscow'
+--------------------------
+| orders_current_month_msk |
+--------------------------
+| 6171                     |
+--------------------------
+(1 строк)
+SET
+SET TIME ZONE 'UTC'
+--------------------------
+| orders_current_month_utc |
+--------------------------
+| 6089                     |
+--------------------------
+(1 строк)
+SET
+SET TIME ZONE 'Europe/Moscow'
+
+===== === 10. Товары с ценой ровно равной средней по категории (граница «выше средней») === =====
+-----------------------
+| products_equal_to_avg |
+-----------------------
+| 3                     |
+-----------------------
+(1 строк)
+
+===== === 11. Индексы, существующие в схеме === =====
+-------------+----------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------
+| tablename   | indexname                  | indexdef                                                                                                                                         |
+-------------+----------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------
+| categories  | categories_pkey            | CREATE UNIQUE INDEX categories_pkey ON public.categories USING btree (category_id)                                                               |
+| customers   | customers_email_key        | CREATE UNIQUE INDEX customers_email_key ON public.customers USING btree (email)                                                                  |
+| customers   | customers_email_lower_idx  | CREATE INDEX customers_email_lower_idx ON public.customers USING btree (lower(email))                                                            |
+| customers   | customers_pkey             | CREATE UNIQUE INDEX customers_pkey ON public.customers USING btree (customer_id)                                                                 |
+| order_items | order_items_pkey           | CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (order_id, product_id)                                                    |
+| order_items | order_items_product_id_idx | CREATE INDEX order_items_product_id_idx ON public.order_items USING btree (product_id)                                                           |
+| orders      | orders_active_date_idx     | CREATE INDEX orders_active_date_idx ON public.orders USING btree (order_date) WHERE (status <> ALL (ARRAY['cancelled'::text, 'canceled'::text])) |
+| orders      | orders_customer_id_idx     | CREATE INDEX orders_customer_id_idx ON public.orders USING btree (customer_id)                                                                   |
+| orders      | orders_order_date_idx      | CREATE INDEX orders_order_date_idx ON public.orders USING btree (order_date)                                                                     |
+| orders      | orders_pkey                | CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (order_id)                                                                          |
+| products    | products_category_id_idx   | CREATE INDEX products_category_id_idx ON public.products USING btree (category_id)                                                               |
+| products    | products_pkey              | CREATE UNIQUE INDEX products_pkey ON public.products USING btree (product_id)                                                                    |
+| products    | products_sku_key           | CREATE UNIQUE INDEX products_sku_key ON public.products USING btree (sku)                                                                        |
+-------------+----------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------
+(13 строк)
+
+===== === 12. Сортировка кириллицы: C-локализация против ICU ru-RU === =====
+---------------
+| full_name     |
+---------------
+| Ёлкин Алексей |
+| Ёлкин Алексей |
+| Ёлкин Алексей |
+| Ёлкин Алексей |
+---------------
+(4 строк)
+----------------
+| full_name      |
+----------------
+| Егоров Алексей |
+| Егоров Алексей |
+| Егоров Алексей |
+| Егоров Алексей |
+----------------
+(4 строк)

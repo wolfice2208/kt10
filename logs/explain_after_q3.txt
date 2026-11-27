@@ -1,0 +1,71 @@
+Sort  (cost=11752.04..11877.04 rows=50000 width=29) (actual time=65.381..68.830 rows=33107 loops=1)
+  Output: o.order_id, o.order_date, o.status, o.total_amount
+  Sort Key: o.order_date
+  Sort Method: quicksort  Memory: 3087kB
+  Buffers: shared hit=1764
+  CTE cat_tree
+    ->  Recursive Union  (cost=0.00..16.31 rows=21 width=4) (actual time=0.009..0.033 rows=3 loops=1)
+          Buffers: shared hit=3
+          ->  Seq Scan on public.categories  (cost=0.00..1.14 rows=1 width=4) (actual time=0.008..0.009 rows=1 loops=1)
+                Output: categories.category_id
+                Filter: (categories.name = 'Электроника'::text)
+                Rows Removed by Filter: 10
+                Buffers: shared hit=1
+          ->  Hash Join  (cost=0.33..1.50 rows=2 width=4) (actual time=0.007..0.008 rows=1 loops=2)
+                Output: c.category_id
+                Hash Cond: (c.parent_id = t.category_id)
+                Buffers: shared hit=2
+                ->  Seq Scan on public.categories c  (cost=0.00..1.11 rows=11 width=8) (actual time=0.002..0.002 rows=11 loops=2)
+                      Output: c.category_id, c.name, c.parent_id
+                      Buffers: shared hit=2
+                ->  Hash  (cost=0.20..0.20 rows=10 width=4) (actual time=0.001..0.001 rows=2 loops=2)
+                      Output: t.category_id
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on cat_tree t  (cost=0.00..0.20 rows=10 width=4) (actual time=0.000..0.000 rows=2 loops=2)
+                            Output: t.category_id
+  ->  HashAggregate  (cost=7333.32..7833.32 rows=50000 width=29) (actual time=55.790..59.955 rows=33107 loops=1)
+        Output: o.order_id, o.order_date, o.status, o.total_amount
+        Group Key: o.order_date, o.order_id, o.status, o.total_amount
+        Batches: 1  Memory Usage: 4113kB
+        Buffers: shared hit=1764
+        ->  Hash Join  (cost=1977.39..6124.74 rows=120858 width=29) (actual time=10.307..40.801 rows=40969 loops=1)
+              Output: o.order_id, o.order_date, o.status, o.total_amount
+              Inner Unique: true
+              Hash Cond: (oi.order_id = o.order_id)
+              Buffers: shared hit=1764
+              ->  Hash Join  (cost=14.39..3844.47 rows=120858 width=8) (actual time=0.113..20.675 rows=40969 loops=1)
+                    Output: oi.order_id
+                    Hash Cond: (oi.product_id = p.product_id)
+                    Buffers: shared hit=926
+                    ->  Seq Scan on public.order_items oi  (cost=0.00..2157.45 rows=123745 width=16) (actual time=0.015..7.139 rows=123745 loops=1)
+                          Output: oi.order_id, oi.product_id, oi.quantity, oi.unit_price
+                          Buffers: shared hit=920
+                    ->  Hash  (cost=10.73..10.73 rows=293 width=8) (actual time=0.091..0.093 rows=99 loops=1)
+                          Output: p.product_id
+                          Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                          Buffers: shared hit=6
+                          ->  Hash Semi Join  (cost=0.68..10.73 rows=293 width=8) (actual time=0.050..0.085 rows=99 loops=1)
+                                Output: p.product_id
+                                Hash Cond: (p.category_id = cat_tree.category_id)
+                                Buffers: shared hit=6
+                                ->  Seq Scan on public.products p  (cost=0.00..6.00 rows=300 width=12) (actual time=0.009..0.022 rows=300 loops=1)
+                                      Output: p.product_id, p.category_id, p.name, p.price, p.sku, p.is_active
+                                      Buffers: shared hit=3
+                                ->  Hash  (cost=0.42..0.42 rows=21 width=4) (actual time=0.035..0.036 rows=3 loops=1)
+                                      Output: cat_tree.category_id
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      Buffers: shared hit=3
+                                      ->  CTE Scan on cat_tree  (cost=0.00..0.42 rows=21 width=4) (actual time=0.010..0.033 rows=3 loops=1)
+                                            Output: cat_tree.category_id
+                                            Buffers: shared hit=3
+              ->  Hash  (cost=1338.00..1338.00 rows=50000 width=29) (actual time=10.073..10.073 rows=50000 loops=1)
+                    Output: o.order_id, o.order_date, o.status, o.total_amount
+                    Buckets: 65536  Batches: 1  Memory Usage: 3556kB
+                    Buffers: shared hit=838
+                    ->  Seq Scan on public.orders o  (cost=0.00..1338.00 rows=50000 width=29) (actual time=0.021..3.892 rows=50000 loops=1)
+                          Output: o.order_id, o.order_date, o.status, o.total_amount
+                          Buffers: shared hit=838
+Planning:
+  Buffers: shared hit=25
+Planning Time: 0.396 ms
+Execution Time: 71.042 ms

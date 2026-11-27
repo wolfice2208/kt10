@@ -1,0 +1,50 @@
+{
+  "counts": {
+    "customers": "5000",
+    "products": "300",
+    "categories": "11",
+    "orders": "50000",
+    "order_items": "123745"
+  },
+  "orders_by_year": [
+    {
+      "year": "2024",
+      "cnt": "12545"
+    },
+    {
+      "year": "2025",
+      "cnt": "12758"
+    },
+    {
+      "year": "2026",
+      "cnt": "24697"
+    }
+  ],
+  "customers_coverage": {
+    "with_orders": "4960",
+    "without_orders": "40"
+  },
+  "month_orders": {
+    "current_month_orders": "6171",
+    "prev_year_orders": "12758"
+  },
+  "amounts": {
+    "avg_order": "3263.48",
+    "max_order": "8930.59",
+    "sum_orders": "163173937.23"
+  },
+  "duplicate_names": {
+    "max_same_name": "30",
+    "duplicated_names": "168"
+  },
+  "email_case": {
+    "distinct_lower": "4999",
+    "total": "5000"
+  },
+  "db_size": {
+    "db_size": "32 MB",
+    "version": "16.4",
+    "tz": "Europe/Moscow",
+    "collate": "C"
+  }
+}

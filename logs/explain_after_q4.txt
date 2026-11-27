@@ -1,0 +1,29 @@
+Sort  (cost=1821.63..1821.77 rows=53 width=104) (actual time=4.935..4.952 rows=432 loops=1)
+  Output: c.customer_id, c.full_name, c.email, c.city, ((c.full_name)::text)
+  Sort Key: c.full_name COLLATE "ru-RU-x-icu", c.customer_id
+  Sort Method: quicksort  Memory: 77kB
+  Buffers: shared hit=553
+  ->  Hash Right Anti Join  (cost=387.85..1820.12 rows=53 width=104) (actual time=4.224..4.372 rows=432 loops=1)
+        Output: c.customer_id, c.full_name, c.email, c.city, c.full_name
+        Inner Unique: true
+        Hash Cond: (o.customer_id = c.customer_id)
+        Buffers: shared hit=553
+        ->  Bitmap Heap Scan on public.orders o  (cost=196.35..1453.01 rows=12882 width=8) (actual time=0.351..1.520 rows=12758 loops=1)
+              Output: o.order_id, o.customer_id, o.order_date, o.status, o.total_amount
+              Recheck Cond: ((o.order_date >= (date_trunc('year'::text, (CURRENT_DATE)::timestamp with time zone) - '1 year'::interval)) AND (o.order_date < date_trunc('year'::text, (CURRENT_DATE)::timestamp with time zone)))
+              Heap Blocks: exact=446
+              Buffers: shared hit=474
+              ->  Bitmap Index Scan on orders_order_date_idx  (cost=0.00..193.13 rows=12882 width=0) (actual time=0.317..0.317 rows=12758 loops=1)
+                    Index Cond: ((o.order_date >= (date_trunc('year'::text, (CURRENT_DATE)::timestamp with time zone) - '1 year'::interval)) AND (o.order_date < date_trunc('year'::text, (CURRENT_DATE)::timestamp with time zone)))
+                    Buffers: shared hit=28
+        ->  Hash  (cost=129.00..129.00 rows=5000 width=72) (actual time=1.070..1.071 rows=5000 loops=1)
+              Output: c.customer_id, c.full_name, c.email, c.city
+              Buckets: 8192  Batches: 1  Memory Usage: 577kB
+              Buffers: shared hit=79
+              ->  Seq Scan on public.customers c  (cost=0.00..129.00 rows=5000 width=72) (actual time=0.010..0.450 rows=5000 loops=1)
+                    Output: c.customer_id, c.full_name, c.email, c.city
+                    Buffers: shared hit=79
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.202 ms
+Execution Time: 5.145 ms

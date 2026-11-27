@@ -1,0 +1,162 @@
+{
+  "q1_drift": {
+    "headers": [
+      "customers",
+      "customers_with_diff",
+      "sum_by_items",
+      "sum_by_total_amount"
+    ],
+    "rows": [
+      [
+        "3366",
+        "59",
+        "5679930.70",
+        "5687320.16"
+      ]
+    ]
+  },
+  "q1_rank_change": {
+    "headers": [
+      "left_top10",
+      "entered_top10",
+      "left_top100",
+      "entered_top100"
+    ],
+    "rows": [
+      [
+        "0",
+        "0",
+        "1",
+        "1"
+      ]
+    ]
+  },
+  "q2_inactive": {
+    "headers": [
+      "inactive_in_categories",
+      "no_category"
+    ],
+    "rows": [
+      [
+        "13",
+        "7"
+      ]
+    ]
+  },
+  "q2_with_inactive": {
+    "headers": [
+      "active_only",
+      "with_inactive"
+    ],
+    "rows": [
+      [
+        "148",
+        "153"
+      ]
+    ]
+  },
+  "q3_no_recursion": {
+    "headers": [
+      "orders_cnt"
+    ],
+    "rows": [
+      [
+        "13380"
+      ]
+    ]
+  },
+  "q3_with_recursion": {
+    "headers": [
+      "orders_cnt"
+    ],
+    "rows": [
+      [
+        "33107"
+      ]
+    ]
+  },
+  "q4_variants": {
+    "headers": [
+      "any_status",
+      "excluding_cancelled",
+      "never_ordered_at_all"
+    ],
+    "rows": [
+      [
+        "432",
+        "512",
+        "40"
+      ]
+    ]
+  },
+  "q5_variants": {
+    "headers": [
+      "never_ordered_any_status",
+      "no_active_order"
+    ],
+    "rows": [
+      [
+        "4",
+        "4"
+      ]
+    ]
+  },
+  "data_quality": {
+    "headers": [
+      "orders_without_items",
+      "orders_bad_status",
+      "products_without_category",
+      "customers_without_phone",
+      "customers_without_city",
+      "orders_amount_mismatch"
+    ],
+    "rows": [
+      [
+        "126",
+        "416",
+        "7",
+        "161",
+        "51",
+        "516"
+      ]
+    ]
+  },
+  "volumes": {
+    "headers": [
+      "table_name",
+      "rows",
+      "total_size"
+    ],
+    "rows": [
+      [
+        "order_items",
+        "123745",
+        "13 MB"
+      ],
+      [
+        "orders",
+        "50000",
+        "10 MB"
+      ],
+      [
+        "customers",
+        "5000",
+        "1360 kB"
+      ],
+      [
+        "products",
+        "300",
+        "104 kB"
+      ],
+      [
+        "categories",
+        "11",
+        "32 kB"
+      ]
+    ]
+  },
+  "unique_email_error": {
+    "sqlstate": "23505",
+    "message": "could not create unique index \"customers_email_lower_uniq\"\nDETAIL:  Key (lower(email))=(client1@example.com) is duplicated."
+  }
+}
